@@ -107,3 +107,4 @@ xgboost
 xxhash
 zenodo_get
 zuko
+dadapy
