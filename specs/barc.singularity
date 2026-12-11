@@ -1,8 +1,9 @@
 Bootstrap: docker
-# CUDA 12 runtime libraries (incl. NVRTC, which CuPy uses to compile its kernels) on Ubuntu 24.04 / Python 3.12.
+# CUDA 12 toolkit on Ubuntu 24.04 / Python 3.12. The devel image (not runtime) is needed: CuPy compiles its
+# kernels at run time with NVRTC and needs the CUDA headers (/usr/local/cuda/include), which only devel has.
 # The CUDA version must not be newer than what the GPU nodes' driver supports: check the "CUDA Version"
 # in the header of `nvidia-smi` on a GPU node, and pick a matching tag if it is lower than 12.8.
-From: nvidia/cuda:12.8.1-runtime-ubuntu24.04
+From: nvidia/cuda:12.8.1-devel-ubuntu24.04
 
 %labels
     Description Milky Way rotation curve MCMC (barc + gaia-tools): CuPy, numba, emcee, astropy, pandas
@@ -59,6 +60,8 @@ From: nvidia/cuda:12.8.1-runtime-ubuntu24.04
 %environment
     export LC_ALL=C.UTF-8
     export PATH=/opt/venv/bin:$PATH
+    # Where CuPy finds the CUDA headers for compiling its kernels
+    export CUDA_PATH=/usr/local/cuda
     # Ignore packages in ~/.local (the home directory is mounted into the container),
     # so jobs use exactly the versions in this image
     export PYTHONNOUSERSITE=1
