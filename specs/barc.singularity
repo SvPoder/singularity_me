@@ -68,6 +68,9 @@ From: nvidia/cuda:12.8.1-runtime-ubuntu24.04
 
 %test
     export PATH=/opt/venv/bin:$PATH
+    # CuPy creates its kernel cache ($HOME/.cupy) on import; during the build test HOME=/root is read-only.
+    # In jobs HOME is the user's (writable) home, so the default cache location works there.
+    export CUPY_CACHE_DIR=/tmp/cupy_kernel_cache
     which python3 | grep "/opt/venv/bin/python3"
     python3 --version
     python3 -c "import numpy, pandas, scipy, astropy, numba, emcee, h5py; print('numpy', numpy.__version__, '| pandas', pandas.__version__, '| scipy', scipy.__version__, '| astropy', astropy.__version__, '| numba', numba.__version__, '| emcee', emcee.__version__, '| h5py', h5py.__version__)"
